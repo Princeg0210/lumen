@@ -22,6 +22,7 @@
 'use strict';
 
 /* ------------------------------------------------------------------ setup */
+var stage = document.getElementById('stage');
 var cv = document.getElementById('c');
 var ctx = cv.getContext('2d', { alpha: false });
 var FONT = "'Carlito', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
@@ -44,8 +45,8 @@ var V = { vw: 390, vh: 844, dpr: 1, k: 1, pw: 390, cx: 195, topY: 494,
           BH: 44, SX: 20, SY: 11, baseW: 298, scoreY: 130, pillY: 172, gap: 64 };
 
 function layout() {
-  var vw = Math.max(300, Math.round(window.innerWidth));
-  var vh = Math.max(420, Math.round(window.innerHeight));
+  var vw = Math.max(300, Math.round(stage.clientWidth || window.innerWidth));
+  var vh = Math.max(420, Math.round(stage.clientHeight || window.innerHeight));
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(vw * dpr);
   cv.height = Math.round(vh * dpr);
@@ -56,14 +57,14 @@ function layout() {
   var oldK = V.k, oldCx = V.cx;
   V.vw = vw; V.vh = vh; V.dpr = dpr;
   V.pw = Math.min(vw, 470);
-  V.k = V.pw / 390;
+  V.k = Math.min(V.pw / 390, vh / 720);
   V.cx = vw / 2;
   V.BH = 44 * V.k;
   V.SX = 20 * V.k;
   V.SY = 11 * V.k;
   V.baseW = Math.min(276 * V.k, V.pw * 0.74);
   V.topY = Math.max(230, Math.min(vh * 0.585, vh - 170));
-  V.scoreY = Math.max(86, vh * 0.152);
+  V.scoreY = Math.max(92 * V.k, vh * 0.152);
   V.pillY = V.scoreY + 40 * V.k;
   V.gap = 64 * V.k;
 
@@ -986,6 +987,7 @@ document.addEventListener('visibilitychange', function () { if (document.hidden)
 window.addEventListener('blur', pauseGame);
 window.addEventListener('resize', function () { layout(); });
 window.addEventListener('orientationchange', function () { setTimeout(layout, 120); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { layout(); });
 
 /* ------------------------------------------------------------------ boot */
 makeStars();
